@@ -1,9 +1,6 @@
 import csv
 import os
-from datetime import date
-from helpers import get_amount
-from helpers import get_number
-from helpers import get_date
+from helpers import get_amount, get_number, get_date
 
 def show_menu():
     print("""------------
@@ -39,10 +36,13 @@ def load_expenses(filename):
 
 def delete_expense(filename):
     expenses = load_expenses(filename)
+    if len(expenses) == 0:
+        print("No expenses yet.")
+        return
     for number, row in enumerate(expenses, start=1):
-        print(f"{number}.", row["Date"], row["Description"], f"${row["Amount"]}")
+        print(f"{number}.", row["Date"], row["Description"], f"${row['Amount']}")
     choice = get_number("Which number would you like to delete? (Enter '-1' to cancel) ")
-    while choice != -1:
+    if choice != -1:
         if choice in range(1, len(expenses)+1):
             expenses.pop(choice - 1)
             with open(filename, "w", newline="") as file:
@@ -52,7 +52,6 @@ def delete_expense(filename):
                     writer.writerow([row["Date"], row["Category"], row["Description"], row["Amount"]])
         else:
             print("Invalid option.")
-        choice = get_number("Which number would you like to delete? (Enter to cancel.) ")
 
 def show_expenses(filename):
     expenses = load_expenses(filename)
@@ -60,7 +59,7 @@ def show_expenses(filename):
         print("No expenses yet.")
     else:
         for row in expenses:
-            print(row["Date"], row["Category"], row["Description"], f"${row["Amount"]}")
+            print(row["Date"], row["Category"], row["Description"], f"${row['Amount']}")
 
 def show_total(filename):
     expenses = load_expenses(filename)
